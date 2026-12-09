@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The empty list satisfies positivity and sortedness vacuously. Equal positive column heights are allowed.",
+      "clause": "normalized-boards",
+      "conclusion": "Each Ferrers shape has one representative. Initial zeros serve only as padding for the auxiliary list of level totals.",
+      "definitions": "PositiveColumns is a weakly increasing natural list with positive entries. The common bottom edge is implicit in the cell coordinates.",
+      "dependencies": "The representation uses List.SortedLE and natural numbers. Cell sets are obtained from the transposed Young diagram of the reversed column heights.",
+      "hypotheses": "The column list gives a finite width and height for each board individually. The class has no prescribed width or height.",
+      "nonvacuity": "Both the empty list and the one-column one-cell board are permitted inputs.",
+      "quantifiers": "Each of A and B ranges over all normalized finite Ferrers shapes, including the empty shape.",
+      "scope_and_credit": "Section 1, page 2 supplies Ferrers boards. Normalization counts shapes once, including the empty shape and disregarding leading zero padding.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty placement is included at k = 0. If k exceeds the number of cells the placement set is empty.",
+      "clause": "native-placements-and-equivalence",
+      "conclusion": "RookClass is the subtype satisfying equality of each native placement count against the corresponding count for B.",
+      "definitions": "A placement is a k-element subset of the actual cell set. A pair of distinct cells must have distinct columns and distinct bottom-aligned levels.",
+      "dependencies": "YoungDiagram, powersetCard, pairwise distinctness and natural division supply the Lean definitions of the native counts.",
+      "hypotheses": "Positivity of m makes zero-based row division by m the level number. The coordinate reversal on columns preserves whether two column positions coincide.",
+      "nonvacuity": "B always belongs to its own class. A placement of one rook can choose any cell, so equality at k = 1 fixes the area.",
+      "quantifiers": "For each positive m and each pair of normalized boards, the equivalence requires equality at every natural rook number k.",
+      "scope_and_credit": "Section 1, pages 2–3 defines the level placements and equality of all rook numbers. The scope includes arbitrary Ferrers boards.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The minimum allowed N leaves room for a leading zero. When B is empty, the padded list consists of N zeros and N is at least one.",
+      "clause": "common-padding-and-seed-roots",
+      "conclusion": "Indexing the padding by Fin N gives integer roots z_i = mi - d_i. This agrees with the zero-based reindexing of the factors in Theorem 26.",
+      "definitions": "Level totals count occupied cells by rows in each successive block of m. Reversing the bottom-up data gives the top-to-bottom list d before padding.",
+      "dependencies": "columnLevel, firstZero and lOperator determine the level list. sourcePadding prepends zeros and seedRoots subtracts in the integers.",
+      "hypotheses": "The number of nonempty levels is at most the cell count, so the bound on N guarantees a leading zero. Every equivalent board has the same area.",
+      "nonvacuity": "The bound is attained as a choice of N for every board and m, including N = 1 for the empty board.",
+      "quantifiers": "For each positive m and normalized board B, the equality is required for every natural N at least area B plus one.",
+      "scope_and_credit": "Definition 4 on page 5 gives the ordering. Theorem 26 on pages 20–21 gives the factorization. The uniform area-plus-one bound belongs to the registered formula.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal roots do not multiply indices because the permutations are collected in a finset. For m = 1 the adjacent floor condition has no applicable pair.",
+      "clause": "admissible-root-permutations",
+      "conclusion": "The quotient at the later index is at most that at the earlier index. With nonnegative increasing decoded heights, filtering zeros removes precisely the leading zeros.",
+      "definitions": "The decoded height at index i is mi - a_i. The predicate tests a zero first root, nonnegative heights, monotonicity and the floor condition.",
+      "dependencies": "Admissible combines the three height conditions and RootFloorCriterion. indices filters rootPermutations. decodedColumns converts to naturals and removes zeros.",
+      "hypotheses": "The floor comparison applies exactly when both adjacent roots have nonzero remainder modulo positive m. Integer division by positive m gives the mathematical floor.",
+      "nonvacuity": "The seed roots themselves satisfy admissibility by the ordered-level data, including for an empty board. Indexed fibers may have weight zero.",
+      "quantifiers": "The index runs over distinct permutations of the N-tuple of integer roots. Every position and each adjacent pair is tested.",
+      "scope_and_credit": "Theorem 26 gives the root factors. The admissible singleton-root criterion is used to index the TrureTuring whole-class formula, with the ordered level totals of arbitrary input boards.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = k the exponent is zero. For n less than k the natural subtraction still defines the recurrence.",
+      "clause": "gaussian-polynomials",
+      "conclusion": "The recursive step adds G(n,k+1) to G(n,k) multiplied by q to the power max(n-k,0), matching natural subtraction in Lean.",
+      "definitions": "The value is a polynomial over the integers in the variable q, represented by Polynomial.X in Lean.",
+      "dependencies": "The gauss definition uses Polynomial ℤ, its unit and zero, multiplication by a power of X and addition.",
+      "hypotheses": "The two initial conditions apply at second index zero and when the first index is zero and the second is positive.",
+      "nonvacuity": "The base case G(0,0) equals one and the recurrence gives G(1,1) equal to one.",
+      "quantifiers": "Both Gaussian recurrence indices are natural numbers. The recurrence is stated for each pair n and k in that domain.",
+      "scope_and_credit": "The Gaussian recurrence evaluates a fiber weight in the TrureTuring formula. The paper supplies the level enumeration question and the factorization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When v = u or mv = h, the corresponding subtraction is zero and the branch remains allowed.",
+      "clause": "transition-coefficients",
+      "conclusion": "The allowed value has polynomial indices u-v+m-1 and m-1 and coefficient degree h-mv. The other branch returns zero.",
+      "definitions": "The coefficient notation [q^(h-mv)] selects that degree in the indicated Gaussian polynomial. Lean sets r = m - 1.",
+      "dependencies": "transition uses Fin (U + 1), the two natural comparisons and Polynomial.coeff with the degree checked by the second comparison.",
+      "hypotheses": "The only nonzero branch requires v at most u and mv at most h. These tests make both differences ordinary nonnegative differences.",
+      "nonvacuity": "The state range contains zero even when U = 0. At u = v = h = 0 the queried constant coefficient is one.",
+      "quantifiers": "The transition is evaluated for each natural state u and v from zero through U and each current level size h.",
+      "scope_and_credit": "These are the transition weights in the TrureTuring formula for the number of boards with a prescribed ordered level list.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty c passes the positivity check, gives U = 0 and weight one. The upper bound U is included because the state type is Fin (U + 1).",
+      "clause": "fiber-weight",
+      "conclusion": "The empty remaining list has weight one. A head h and tail s give the sum of T_h(u,v) times F(s,v) and the initial state is U.",
+      "definitions": "The list b reverses c so the transfer starts at the bottom. U is the first entry of b with a zero default.",
+      "dependencies": "count recurses on the list tail and sums over Fin (U + 1). weight supplies m - 1, the reversed list and its initial state.",
+      "hypotheses": "The recurrence is used when every entry of c is positive. A natural list with a zero entry has weight zero.",
+      "nonvacuity": "In addition to the empty fiber case, the one-cell level list is realized by the one-cell Ferrers shape.",
+      "quantifiers": "The weight is defined for lists of natural level totals. With m fixed, F takes a remaining level list and any state from zero through U.",
+      "scope_and_credit": "The transfer evaluates the fixed-level-list fibers that the next sentence of Section 6.2 asks about. The recorded theorem uses these weights in the full class sum.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty board and m = 1 are within scope. Eligibility and weights use the same definitions at the least allowed padding length.",
+      "clause": "entire-class-cardinality",
+      "conclusion": "This is the stated equality for the entire native class. The upstream theorem identifies that class with the union of disjoint ordered-level fibers.",
+      "definitions": "The left side is the integer cast of the cardinality of the native rook-equivalence subtype. The right side is a finite sum over admissible permutations.",
+      "dependencies": "BarreseRookClass.formula uses indices, seedRoots, decodedColumns and weight. The fixed universal_formula supplies the whole-class result.",
+      "hypotheses": "The two explicit hypotheses are 0 < m and area B + 1 ≤ N. The common length works for every board in the class by equality of the one-rook count.",
+      "nonvacuity": "The class contains B itself. The upstream root-family count and the class equivalence give finiteness, so Nat.card is the ordinary finite cardinality.",
+      "quantifiers": "One equality is required for every positive m, every normalized Ferrers board B and every N at least area B plus one.",
+      "scope_and_credit": "The four paper authors posed the whole-class question in Section 6.2. The registered weighted equality is the TrureTuring answer.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "85905744d842aae3801dce60cb3c1255288f5563d685f0b8a1b4d6e9c9c21347",
+  "repository": "lean4human/L4H-20261209-165417-9D99-BarreseMLevelRookEquivalenceClass",
+  "reviewer_operation": "site-review-_IuAtwCJo52ibHrdBw3EI9LjsJ3F-LSQa1pxmhhFuVk",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The original question quantifies over an entire native rook-equivalence class. The frozen manuscript specifies the normalized shapes, all placement sizes, the common padding bound, the integer root multiset, admissibility and decoding, the Gaussian initial conditions and step, the guarded coefficient extraction, the bottom-up transfer and the resulting cardinality equality. These obligations each have an exact manuscript and Lean anchor. The following fixed-level-list question is an independently stated problem and its weights enter the whole-class formula.",
+  "source_digest": "da39a29fe0e15fec32e68043908bf9df39ba5e95989aa58fdc73de6abb4fab70",
+  "target_id": "proposition"
+}
