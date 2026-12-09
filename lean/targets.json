@@ -24,6 +24,30 @@
           "value": "公式从输入棋盘的有序层格数出发，经根多重集的不同排列得到各组层格数，再用高斯多项式递推计算每组对应的棋盘数，从而求出整个车等价类的大小。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty board and m = 1 are in scope. The least allowed N already gives a leading zero. Equal roots are deduplicated. Empty level data have weight one.",
+        "correspondence": {
+          "conclusion": "The ordinary finite cardinality of the native class equals the integer sum of Gaussian recurrence weights over the distinct admissible root permutations.",
+          "correspondence": "RookEquivalent compares all native counts. Theorem 26 gives roots from level totals. The target filters integer root permutations and evaluates each resulting ordered-level fiber.",
+          "definitions": "Section 1 gives bottom-aligned Ferrers shapes and placements with at most one rook in each column and each level. Definition 4 orders level totals from top to bottom.",
+          "hypotheses": "The level size is positive. The padding length is any natural N at least the number of cells in B plus one. This is a uniform convention of the formula.",
+          "reviewer": "site-review-_IuAtwCJo52ibHrdBw3EI9LjsJ3F-LSQa1pxmhhFuVk",
+          "scope": "The formula covers the full class of normalized Ferrers shapes of arbitrary width and height. A fixed ordered-level list specifies one fiber within the method.",
+          "source_statement": "The second sentence of §6.2 on p. 21 asks for the total number of Ferrers boards in a given m-level rook equivalence class."
+        },
+        "dependencies": "The target imports Mathlib and defines the native placement counts and the transfer internally. Theorem 26 gives the paper factorization. The fixed TrureTuring declaration supplies the proof.",
+        "domains": "Column heights, level sizes, placement sizes and states are naturals. The root entries and the root quotient comparisons use integers. The Gaussian polynomials have integer coefficients.",
+        "evidence": {
+          "audit_sha256": "d42259443a8b7de092dacba3690454b9192116e598c797becdca764811d1ad46",
+          "owner_pull_request": 1,
+          "proposal_sha256": "85905744d842aae3801dce60cb3c1255288f5563d685f0b8a1b4d6e9c9c21347"
+        },
+        "nonvacuity": "For each input board its own placement counts witness membership in its class. A padding length equal to its area plus one is always available.",
+        "preparer": "site-publication-7681e956d6c1a9d7855984f9d44869cd5c99e4c6",
+        "reviewer": "site-review-_IuAtwCJo52ibHrdBw3EI9LjsJ3F-LSQa1pxmhhFuVk",
+        "source_sha256": "da39a29fe0e15fec32e68043908bf9df39ba5e95989aa58fdc73de6abb4fab70",
+        "target_digest": "4cb8e6585f92df21e9d947cf6759187e8d7cea4b1f96fad11bc20c5d83e7157e"
+      },
       "source": {
         "authors": [
           "Kenneth Barrese",
@@ -37,7 +61,7 @@
         "revision": "7681e956d6c1a9d7855984f9d44869cd5c99e4c6",
         "sha256": "da39a29fe0e15fec32e68043908bf9df39ba5e95989aa58fdc73de6abb4fab70"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "4cb8e6585f92df21e9d947cf6759187e8d7cea4b1f96fad11bc20c5d83e7157e"
     }
   }
