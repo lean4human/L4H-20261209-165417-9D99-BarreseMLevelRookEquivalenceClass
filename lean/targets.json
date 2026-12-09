@@ -9,5 +9,36 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-165417-9D99-BarreseMLevelRookEquivalenceClass",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every positive integer $m$ and Ferrers board $B$, determine the number $K_m(B)$ of Ferrers boards $A$ such that $r_{k,m}(A)=r_{k,m}(B)$ for every $k\\ge 0$, where $r_{k,m}(A)$ counts $k$-rook placements on $A$ with at most one rook per column and per level.\n\nEstablish the following formula for every integer $N\\ge |B|+1$, where $|B|$ is the number of cells of $B$. Let $(d_0,\\ldots,d_{N-1})$ be the list of nonempty level sizes of $B$, read from top to bottom and padded on the left with zeros. Write $z_i=mi-d_i$. Take all distinct permutations $a=(a_0,\\ldots,a_{N-1})$ of this list of roots $z$, retaining those with $a_0=0$ and nonnegative weakly increasing decoded heights $mi-a_i$. For each adjacent pair $a_i,a_{i+1}$ with neither entry divisible by $m$, also require $\\lfloor a_{i+1}/m\\rfloor\\le\\lfloor a_i/m\\rfloor$. Let $c_a$ be the list of decoded heights after deleting the leading zeros. Then\n$$K_m(B)=\\sum_a W_m(c_a).$$\n\nFor an input list $c$ with positive entries, reverse it to obtain $b$ and let $U$ be the first entry of $b$, or zero when $b$ is empty. Define the Gaussian polynomials by $G(n,0)=1$, $G(0,k+1)=0$, and\n$$G(n+1,k+1)=G(n,k+1)+q^{\\max(n-k,0)}G(n,k).$$\nFor $0\\le u,v\\le U$, set $T_h(u,v)=0$ unless $v\\le u$ and $mv\\le h$. In the allowed case set $T_h(u,v)=[q^{h-mv}]G(u-v+m-1,m-1)$. Use the recurrence\n$$F([],u)=1,\\qquad F(h::s,u)=\\sum_{v=0}^{U} T_h(u,v)F(s,v),\\qquad W_m(c)=F(b,U),$$\nwhere $h::s$ is the list with first entry $h$ and remaining entries $s$. Set $W_m(c)=0$ if $c$ contains any zero entry.",
+          "title": "Counting Ferrers boards in an m-level rook-equivalence class (Barrese–Loehr–Remmel–Sagan, §6.2)",
+          "value": "The formula counts an entire rook-equivalence class using the ordered level totals of its input board, distinct permutations of a root multiset, and a Gaussian recurrence for the number of boards with each resulting level list."
+        },
+        "zh": {
+          "statement": "对每个正整数 $m$ 和 Ferrers 棋盘 $B$，求满足下列条件的 Ferrers 棋盘 $A$ 的总数 $K_m(B)$。对每个 $k\\ge 0$，都有 $r_{k,m}(A)=r_{k,m}(B)$，其中 $r_{k,m}(A)$ 是在 $A$ 上放置 $k$ 个车且每列、每层至多有一个车的方案数。\n\n对每个整数 $N\\ge |B|+1$ 证明以下公式，其中 $|B|$ 是 $B$ 的格子数。将 $B$ 的各非空层的格子数按从上到下的顺序排列，在左端补零至长度 $N$，记作 $(d_0,\\ldots,d_{N-1})$。令 $z_i=mi-d_i$。取根列表 $z$ 的所有不同排列 $a=(a_0,\\ldots,a_{N-1})$，保留满足 $a_0=0$、且解码高度 $mi-a_i$ 非负且弱递增的排列。若相邻两项 $a_i,a_{i+1}$ 均不被 $m$ 整除，还须满足 $\\lfloor a_{i+1}/m\\rfloor\\le\\lfloor a_i/m\\rfloor$。将解码高度列表的前导零去掉，所得列表记作 $c_a$。则\n$$K_m(B)=\\sum_a W_m(c_a).$$\n\n对每项皆为正数的输入列表 $c$，将其反序得到 $b$，取 $U$ 为 $b$ 的首项，空列表时取 $U=0$。高斯多项式由 $G(n,0)=1$、$G(0,k+1)=0$ 和下式定义。\n$$G(n+1,k+1)=G(n,k+1)+q^{\\max(n-k,0)}G(n,k).$$\n对 $0\\le u,v\\le U$，当 $v\\le u$ 且 $mv\\le h$ 时令 $T_h(u,v)=[q^{h-mv}]G(u-v+m-1,m-1)$，其余情形令 $T_h(u,v)=0$。使用递推式\n$$F([],u)=1,\\qquad F(h::s,u)=\\sum_{v=0}^{U} T_h(u,v)F(s,v),\\qquad W_m(c)=F(b,U),$$\n其中 $h::s$ 表示首项为 $h$、余下列表为 $s$ 的列表。若 $c$ 含零项，则令 $W_m(c)=0$。",
+          "title": "Barrese–Loehr–Remmel–Sagan 第 6.2 节的整类计数问题：数出 m 层车等价类中的 Ferrers 棋盘",
+          "value": "公式从输入棋盘的有序层格数出发，经根多重集的不同排列得到各组层格数，再用高斯多项式递推计算每组对应的棋盘数，从而求出整个车等价类的大小。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Kenneth Barrese",
+          "Nicholas Loehr",
+          "Jeffrey Remmel",
+          "Bruce E. Sagan"
+        ],
+        "locator": "arXiv:1508.05944v1, §6.2, Open Problems, p. 21, first paragraph, second sentence. The objects are defined in §1, pp. 2–3, and §2.2, Definition 4, p. 5. The root factorization is Theorem 26 in §6.1, pp. 20–21.",
+        "path": "README.md",
+        "prior_credit": "Kenneth Barrese, Nicholas Loehr, Jeffrey Remmel, and Bruce E. Sagan pose the whole-class count in §6.2. Their Theorem 26 factors the rook polynomial of an arbitrary Ferrers board using its ordered level totals. The cited TrureTuring declaration establishes the weighted root-permutation count for the whole class.",
+        "revision": "7681e956d6c1a9d7855984f9d44869cd5c99e4c6",
+        "sha256": "da39a29fe0e15fec32e68043908bf9df39ba5e95989aa58fdc73de6abb4fab70"
+      },
+      "state": "preparing",
+      "target_digest": "4cb8e6585f92df21e9d947cf6759187e8d7cea4b1f96fad11bc20c5d83e7157e"
+    }
+  }
 }
