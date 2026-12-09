@@ -1,0 +1,120 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Represent each Ferrers shape once by its weakly increasing list of positive column heights, including the empty list. The columns share a bottom edge. Levels are successive blocks of $m$ rows counted upward from that edge. A placement is a subset of cells. The count ranges over all Ferrers shapes, of arbitrary width and height. Leading zero columns serve as auxiliary padding.",
+      "id": "normalized-boards",
+      "lean_fragment": "/-- A Ferrers shape is its weakly increasing list of positive column heights. -/\nabbrev BarreseRookClass.PositiveColumns :=\n  {b : List ℕ // b.SortedLE ∧ ∀ x ∈ b, 0 < x}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every positive integer $m$ and Ferrers board $B$, determine the number $K_m(B)$ of Ferrers boards $A$ such that $r_{k,m}(A)=r_{k,m}(B)$ for every $k\\ge 0$, where $r_{k,m}(A)$ counts $k$-rook placements on $A$ with at most one rook per column and per level.",
+      "id": "native-placements-and-equivalence",
+      "lean_fragment": "/-- Zero-based cell coordinates are ordered by row from the bottom, then column from the right. -/\nnoncomputable def BarreseRookClass.cells (b : BarreseRookClass.PositiveColumns) :\n    Finset (ℕ × ℕ) :=\n  (YoungDiagram.ofRowLens b.val.reverse b.property.1.reverse).transpose.cells\n\ndef BarreseRookClass.area (b : BarreseRookClass.PositiveColumns) : ℕ :=\n  b.val.sum\n\n/-- Distinct rooks occupy distinct columns and distinct bottom-aligned levels. -/\ndef BarreseRookClass.Nonattacking (m : ℕ) (p : Finset (ℕ × ℕ)) : Prop :=\n  (p : Set (ℕ × ℕ)).Pairwise fun x y => x.2 ≠ y.2 ∧ x.1 / m ≠ y.1 / m\n\nnoncomputable def BarreseRookClass.placements (m : ℕ) (b : BarreseRookClass.PositiveColumns)\n    (k : ℕ) : Finset (Finset (ℕ × ℕ)) := by\n  classical\n  exact ((BarreseRookClass.cells b).powersetCard k).filter (BarreseRookClass.Nonattacking m)\n\nnoncomputable def BarreseRookClass.rookCount (m : ℕ) (b : BarreseRookClass.PositiveColumns)\n    (k : ℕ) : ℕ :=\n  (BarreseRookClass.placements m b k).card\n\ndef BarreseRookClass.RookEquivalent (m : ℕ) (a b : BarreseRookClass.PositiveColumns) : Prop :=\n  ∀ k : ℕ, BarreseRookClass.rookCount m a k = BarreseRookClass.rookCount m b k\n\nabbrev BarreseRookClass.RookClass (m : ℕ) (b : BarreseRookClass.PositiveColumns) :=\n  {a : BarreseRookClass.PositiveColumns // BarreseRookClass.RookEquivalent m a b}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Establish the following formula for every integer $N\\ge |B|+1$, where $|B|$ is the number of cells of $B$. Let $(d_0,\\ldots,d_{N-1})$ be the list of nonempty level sizes of $B$, read from top to bottom and padded on the left with zeros. Write $z_i=mi-d_i$.",
+      "id": "common-padding-and-seed-roots",
+      "lean_fragment": "/-- The cell count of the zero-based level p. -/\nnoncomputable def BarreseRookClass.columnLevel (m : ℕ) (b : BarreseRookClass.PositiveColumns)\n    (p : ℕ) : ℕ :=\n  ∑ j : Fin m, Fintype.card {i : Fin b.val.length // m * p + j.val < b.val[i.val]}\n\nprivate theorem BarreseRookClass.zero_exists (m : ℕ) (b : BarreseRookClass.PositiveColumns) :\n    ∃ p, BarreseRookClass.columnLevel m b p = 0 := by\n  by_cases hm : m = 0\n  · subst m\n    exact ⟨0, by simp [BarreseRookClass.columnLevel]⟩\n  refine ⟨b.val.sum, ?_⟩\n  unfold BarreseRookClass.columnLevel\n  apply Finset.sum_eq_zero\n  intro j _\n  apply Nat.eq_zero_of_not_pos\n  intro hj\n  obtain ⟨⟨i, hi⟩⟩ := Fintype.card_pos_iff.mp hj\n  have hheight : b.val[i.val] ≤ b.val.sum := List.le_sum_of_mem (List.getElem_mem i.isLt)\n  have hscale : b.val.sum ≤ m * b.val.sum := by\n    simpa using Nat.mul_le_mul_right b.val.sum (show 1 ≤ m by omega)\n  omega\n\nnoncomputable def BarreseRookClass.firstZero (m : ℕ) (b : BarreseRookClass.PositiveColumns) :\n    ℕ :=\n  Nat.find (BarreseRookClass.zero_exists m b)\n\n/-- The ordered totals of the nonempty levels, from top to bottom. -/\nnoncomputable def BarreseRookClass.lOperator (m : ℕ) (b : BarreseRookClass.PositiveColumns) :\n    List ℕ :=\n  (List.ofFn (fun p : Fin (BarreseRookClass.firstZero m b) =>\n    BarreseRookClass.columnLevel m b p.val)).reverse\n\nnoncomputable def BarreseRookClass.sourcePadding (m N : ℕ)\n    (b : BarreseRookClass.PositiveColumns) : List ℕ :=\n  List.replicate (N - (BarreseRookClass.lOperator m b).length) 0 ++\n    BarreseRookClass.lOperator m b\n\nnoncomputable def BarreseRookClass.seedRoots (m N : ℕ) (b : BarreseRookClass.PositiveColumns)\n    (i : Fin N) : ℤ :=\n  (m : ℤ) * (i.val : ℤ) - ((BarreseRookClass.sourcePadding m N b).getD i.val 0 : ℤ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take all distinct permutations $a=(a_0,\\ldots,a_{N-1})$ of this list of roots $z$, retaining those with $a_0=0$ and nonnegative weakly increasing decoded heights $mi-a_i$. For each adjacent pair $a_i,a_{i+1}$ with neither entry divisible by $m$, also require $\\lfloor a_{i+1}/m\\rfloor\\le\\lfloor a_i/m\\rfloor$. Let $c_a$ be the list of decoded heights after deleting the leading zeros.",
+      "id": "admissible-root-permutations",
+      "lean_fragment": "def BarreseRookClass.heights (m : ℕ) {N : ℕ} (a : Fin N → ℤ) (i : Fin N) : ℤ :=\n  (m : ℤ) * (i.val : ℤ) - a i\n\ndef BarreseRookClass.RootFloorCriterion (m : ℕ) {N : ℕ} (a : Fin N → ℤ) : Prop :=\n  ∀ i j, j.val = i.val + 1 → a i % (m : ℤ) ≠ 0 → a j % (m : ℤ) ≠ 0 →\n    a j / (m : ℤ) ≤ a i / (m : ℤ)\n\ndef BarreseRookClass.Admissible (m : ℕ) {N : ℕ} (a : Fin N → ℤ) : Prop :=\n  (∀ i, i.val = 0 → a i = 0) ∧ (∀ i, 0 ≤ BarreseRookClass.heights m a i) ∧\n    Monotone (BarreseRookClass.heights m a) ∧ BarreseRookClass.RootFloorCriterion m a\n\nnoncomputable def BarreseRookClass.rootPermutations {N : ℕ} (z : Fin N → ℤ) :\n    Finset (Fin N → ℤ) :=\n  (List.ofFn z).permutations.toFinset.image (fun l i => l.getD i.val 0)\n\n/-- Each distinct admissible permutation of the roots is used once. -/\nnoncomputable def BarreseRookClass.indices (m : ℕ) {N : ℕ} (z : Fin N → ℤ) :\n    Finset (Fin N → ℤ) := by\n  classical\n  exact (BarreseRookClass.rootPermutations z).filter (BarreseRookClass.Admissible m)\n\ndef BarreseRookClass.decode (m : ℕ) {N : ℕ} (a : Fin N → ℤ) (i : Fin N) : ℕ :=\n  (BarreseRookClass.heights m a i).toNat\n\n/-- Removing the leading zeros from admissible decoded heights gives the ordered level totals. -/\ndef BarreseRookClass.decodedColumns (m : ℕ) {N : ℕ} (a : Fin N → ℤ) : List ℕ :=\n  (List.ofFn (BarreseRookClass.decode m a)).filter (fun x => x != 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define the Gaussian polynomials by $G(n,0)=1$, $G(0,k+1)=0$, and\n$$G(n+1,k+1)=G(n,k+1)+q^{\\max(n-k,0)}G(n,k).$$",
+      "id": "gaussian-polynomials",
+      "lean_fragment": "/-- Gaussian binomials by the q-Pascal recurrence. -/\nnoncomputable def BarreseRookClass.gauss : ℕ → ℕ → Polynomial ℤ\n  | _, 0 => 1\n  | 0, _ + 1 => 0\n  | a + 1, b + 1 =>\n    BarreseRookClass.gauss a (b + 1) + Polynomial.X ^ (a - b) * BarreseRookClass.gauss a b",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $0\\le u,v\\le U$, set $T_h(u,v)=0$ unless $v\\le u$ and $mv\\le h$. In the allowed case set $T_h(u,v)=[q^{h-mv}]G(u-v+m-1,m-1)$.",
+      "id": "transition-coefficients",
+      "lean_fragment": "/-- Here r + 1 is the number of rows per level. -/\nnoncomputable def BarreseRookClass.transition (r U a : ℕ) (u v : Fin (U + 1)) : ℤ :=\n  if v.val ≤ u.val ∧ (r + 1) * v.val ≤ a then\n    (BarreseRookClass.gauss (u.val - v.val + r) r).coeff (a - (r + 1) * v.val) else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For an input list $c$ with positive entries, reverse it to obtain $b$ and let $U$ be the first entry of $b$, or zero when $b$ is empty. Define the Gaussian polynomials by $G(n,0)=1$, $G(0,k+1)=0$, and\n$$G(n+1,k+1)=G(n,k+1)+q^{\\max(n-k,0)}G(n,k).$$\nFor $0\\le u,v\\le U$, set $T_h(u,v)=0$ unless $v\\le u$ and $mv\\le h$. In the allowed case set $T_h(u,v)=[q^{h-mv}]G(u-v+m-1,m-1)$. Use the recurrence\n$$F([],u)=1,\\qquad F(h::s,u)=\\sum_{v=0}^{U} T_h(u,v)F(s,v),\\qquad W_m(c)=F(b,U),$$\nwhere $h::s$ is the list with first entry $h$ and remaining entries $s$. Set $W_m(c)=0$ if $c$ contains any zero entry.",
+      "id": "fiber-weight",
+      "lean_fragment": "/-- Transfer across the prescribed levels, starting at the bottom. -/\nnoncomputable def BarreseRookClass.count (r U : ℕ) : List ℕ → Fin (U + 1) → ℤ\n  | [], _ => 1\n  | a :: as, u => ∑ v : Fin (U + 1),\n      BarreseRookClass.transition r U a u v * BarreseRookClass.count r U as v\n\nnoncomputable def BarreseRookClass.weight (m : ℕ) (c : List ℕ) : ℤ := by\n  classical\n  exact if (∀ x ∈ c, 0 < x) then\n    BarreseRookClass.count (m - 1) (c.reverse.getD 0 0) c.reverse\n      ⟨c.reverse.getD 0 0, Nat.lt_succ_self _⟩ else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$K_m(B)=\\sum_a W_m(c_a).$$",
+      "id": "entire-class-cardinality",
+      "lean_fragment": "noncomputable def BarreseRookClass.formula (m N : ℕ) (b : BarreseRookClass.PositiveColumns) :\n    ℤ :=\n  ∑ a : ↥(BarreseRookClass.indices m (BarreseRookClass.seedRoots m N b)),\n    BarreseRookClass.weight m (BarreseRookClass.decodedColumns m a.val)\n\n/-- The entire m-level rook-equivalence class has the stated weighted root sum. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (m : ℕ), 0 < m → ∀ (b : BarreseRookClass.PositiveColumns) (N : ℕ),\n    BarreseRookClass.area b + 1 ≤ N →\n      (Nat.card (BarreseRookClass.RookClass m b) : ℤ) = BarreseRookClass.formula m N b",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-7681e956d6c1a9d7855984f9d44869cd5c99e4c6",
+  "reading": {
+    "en": {
+      "contribution": "The target gives a uniform weighted root-permutation formula for that count. Each weight evaluates the corresponding ordered-level fiber through a Gaussian-polynomial recurrence.",
+      "credit": "The four authors posed the whole-class count in arXiv:1508.05944v1, §6.2, p. 21. The fixed TrureTuring declaration RookClassCandidate.universal_formula proves the weighted formula.",
+      "motivation": "Barrese, Loehr, Remmel, and Sagan ask for the total number of Ferrers shapes in an m-level rook-equivalence class. Their Section 6.1 factorization encodes the placement counts using ordered level sizes.",
+      "statement": "For every positive integer $m$ and Ferrers board $B$, determine the number $K_m(B)$ of Ferrers boards $A$ such that $r_{k,m}(A)=r_{k,m}(B)$ for every $k\\ge 0$, where $r_{k,m}(A)$ counts $k$-rook placements on $A$ with at most one rook per column and per level.\n\nEstablish the following formula for every integer $N\\ge |B|+1$, where $|B|$ is the number of cells of $B$. Let $(d_0,\\ldots,d_{N-1})$ be the list of nonempty level sizes of $B$, read from top to bottom and padded on the left with zeros. Write $z_i=mi-d_i$. Take all distinct permutations $a=(a_0,\\ldots,a_{N-1})$ of this list of roots $z$, retaining those with $a_0=0$ and nonnegative weakly increasing decoded heights $mi-a_i$. For each adjacent pair $a_i,a_{i+1}$ with neither entry divisible by $m$, also require $\\lfloor a_{i+1}/m\\rfloor\\le\\lfloor a_i/m\\rfloor$. Let $c_a$ be the list of decoded heights after deleting the leading zeros. Then\n$$K_m(B)=\\sum_a W_m(c_a).$$\n\nFor an input list $c$ with positive entries, reverse it to obtain $b$ and let $U$ be the first entry of $b$, or zero when $b$ is empty. Define the Gaussian polynomials by $G(n,0)=1$, $G(0,k+1)=0$, and\n$$G(n+1,k+1)=G(n,k+1)+q^{\\max(n-k,0)}G(n,k).$$\nFor $0\\le u,v\\le U$, set $T_h(u,v)=0$ unless $v\\le u$ and $mv\\le h$. In the allowed case set $T_h(u,v)=[q^{h-mv}]G(u-v+m-1,m-1)$. Use the recurrence\n$$F([],u)=1,\\qquad F(h::s,u)=\\sum_{v=0}^{U} T_h(u,v)F(s,v),\\qquad W_m(c)=F(b,U),$$\nwhere $h::s$ is the list with first entry $h$ and remaining entries $s$. Set $W_m(c)=0$ if $c$ contains any zero entry.",
+      "title": "Counting Ferrers boards in an m-level rook-equivalence class (Barrese–Loehr–Remmel–Sagan, §6.2)"
+    },
+    "zh": {
+      "contribution": "命题对所有允许的补齐长度给出按根排列加权的整类计数公式，并用高斯多项式递推求出每个有序层格数列表对应的棋盘数。",
+      "credit": "整类计数问题见四位作者的 arXiv:1508.05944v1 第 21 页第 6.2 节。加权求和公式由固定版本的 TrureTuring 声明 RookClassCandidate.universal_formula 证明。",
+      "motivation": "Barrese、Loehr、Remmel 和 Sagan 在第 6.2 节提出整类计数问题。第 6.1 节的因式分解用有序层格数描述 m 层车数。",
+      "statement": "对每个正整数 $m$ 和 Ferrers 棋盘 $B$，求满足下列条件的 Ferrers 棋盘 $A$ 的总数 $K_m(B)$。对每个 $k\\ge 0$，都有 $r_{k,m}(A)=r_{k,m}(B)$，其中 $r_{k,m}(A)$ 是在 $A$ 上放置 $k$ 个车且每列、每层至多有一个车的方案数。\n\n对每个整数 $N\\ge |B|+1$ 证明以下公式，其中 $|B|$ 是 $B$ 的格子数。将 $B$ 的各非空层的格子数按从上到下的顺序排列，在左端补零至长度 $N$，记作 $(d_0,\\ldots,d_{N-1})$。令 $z_i=mi-d_i$。取根列表 $z$ 的所有不同排列 $a=(a_0,\\ldots,a_{N-1})$，保留满足 $a_0=0$、且解码高度 $mi-a_i$ 非负且弱递增的排列。若相邻两项 $a_i,a_{i+1}$ 均不被 $m$ 整除，还须满足 $\\lfloor a_{i+1}/m\\rfloor\\le\\lfloor a_i/m\\rfloor$。将解码高度列表的前导零去掉，所得列表记作 $c_a$。则\n$$K_m(B)=\\sum_a W_m(c_a).$$\n\n对每项皆为正数的输入列表 $c$，将其反序得到 $b$，取 $U$ 为 $b$ 的首项，空列表时取 $U=0$。高斯多项式由 $G(n,0)=1$、$G(0,k+1)=0$ 和下式定义。\n$$G(n+1,k+1)=G(n,k+1)+q^{\\max(n-k,0)}G(n,k).$$\n对 $0\\le u,v\\le U$，当 $v\\le u$ 且 $mv\\le h$ 时令 $T_h(u,v)=[q^{h-mv}]G(u-v+m-1,m-1)$，其余情形令 $T_h(u,v)=0$。使用递推式\n$$F([],u)=1,\\qquad F(h::s,u)=\\sum_{v=0}^{U} T_h(u,v)F(s,v),\\qquad W_m(c)=F(b,U),$$\n其中 $h::s$ 表示首项为 $h$、余下列表为 $s$ 的列表。若 $c$ 含零项，则令 $W_m(c)=0$。",
+      "title": "Barrese–Loehr–Remmel–Sagan 第 6.2 节的整类计数问题：数出 m 层车等价类中的 Ferrers 棋盘"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-165417-9D99-BarreseMLevelRookEquivalenceClass",
+  "review_scope": {
+    "boundary_cases": "The empty board and m = 1 are in scope. The least allowed N already gives a leading zero. Equal roots are deduplicated. Empty level data have weight one.",
+    "correspondence": {
+      "conclusion": "The ordinary finite cardinality of the native class equals the integer sum of Gaussian recurrence weights over the distinct admissible root permutations.",
+      "correspondence": "RookEquivalent compares all native counts. Theorem 26 gives roots from level totals. The target filters integer root permutations and evaluates each resulting ordered-level fiber.",
+      "definitions": "Section 1 gives bottom-aligned Ferrers shapes and placements with at most one rook in each column and each level. Definition 4 orders level totals from top to bottom.",
+      "hypotheses": "The level size is positive. The padding length is any natural N at least the number of cells in B plus one. This is a uniform convention of the formula.",
+      "reviewer": "site-review-_IuAtwCJo52ibHrdBw3EI9LjsJ3F-LSQa1pxmhhFuVk",
+      "scope": "The formula covers the full class of normalized Ferrers shapes of arbitrary width and height. A fixed ordered-level list specifies one fiber within the method.",
+      "source_statement": "The second sentence of §6.2 on p. 21 asks for the total number of Ferrers boards in a given m-level rook equivalence class."
+    },
+    "dependencies": "The target imports Mathlib and defines the native placement counts and the transfer internally. Theorem 26 gives the paper factorization. The fixed TrureTuring declaration supplies the proof.",
+    "domains": "Column heights, level sizes, placement sizes and states are naturals. The root entries and the root quotient comparisons use integers. The Gaussian polynomials have integer coefficients.",
+    "nonvacuity": "For each input board its own placement counts witness membership in its class. A padding length equal to its area plus one is always available.",
+    "preparer": "site-publication-7681e956d6c1a9d7855984f9d44869cd5c99e4c6",
+    "reviewer": "site-review-_IuAtwCJo52ibHrdBw3EI9LjsJ3F-LSQa1pxmhhFuVk",
+    "source_sha256": "da39a29fe0e15fec32e68043908bf9df39ba5e95989aa58fdc73de6abb4fab70",
+    "target_digest": "4cb8e6585f92df21e9d947cf6759187e8d7cea4b1f96fad11bc20c5d83e7157e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Kenneth Barrese",
+      "Nicholas Loehr",
+      "Jeffrey Remmel",
+      "Bruce E. Sagan"
+    ],
+    "locator": "arXiv:1508.05944v1, §6.2, Open Problems, p. 21, first paragraph, second sentence. The objects are defined in §1, pp. 2–3, and §2.2, Definition 4, p. 5. The root factorization is Theorem 26 in §6.1, pp. 20–21.",
+    "path": "README.md",
+    "prior_credit": "Kenneth Barrese, Nicholas Loehr, Jeffrey Remmel, and Bruce E. Sagan pose the whole-class count in §6.2. Their Theorem 26 factors the rook polynomial of an arbitrary Ferrers board using its ordered level totals. The cited TrureTuring declaration establishes the weighted root-permutation count for the whole class.",
+    "revision": "7681e956d6c1a9d7855984f9d44869cd5c99e4c6",
+    "sha256": "da39a29fe0e15fec32e68043908bf9df39ba5e95989aa58fdc73de6abb4fab70"
+  },
+  "source_digest": "da39a29fe0e15fec32e68043908bf9df39ba5e95989aa58fdc73de6abb4fab70",
+  "sources": {
+    "README.md": {
+      "sha256": "da39a29fe0e15fec32e68043908bf9df39ba5e95989aa58fdc73de6abb4fab70"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/-- A Ferrers shape is its weakly increasing list of positive column heights. -/\nabbrev BarreseRookClass.PositiveColumns :=\n  {b : List ℕ // b.SortedLE ∧ ∀ x ∈ b, 0 < x}\n\n/-- Zero-based cell coordinates are ordered by row from the bottom, then column from the right. -/\nnoncomputable def BarreseRookClass.cells (b : BarreseRookClass.PositiveColumns) :\n    Finset (ℕ × ℕ) :=\n  (YoungDiagram.ofRowLens b.val.reverse b.property.1.reverse).transpose.cells\n\ndef BarreseRookClass.area (b : BarreseRookClass.PositiveColumns) : ℕ :=\n  b.val.sum\n\n/-- Distinct rooks occupy distinct columns and distinct bottom-aligned levels. -/\ndef BarreseRookClass.Nonattacking (m : ℕ) (p : Finset (ℕ × ℕ)) : Prop :=\n  (p : Set (ℕ × ℕ)).Pairwise fun x y => x.2 ≠ y.2 ∧ x.1 / m ≠ y.1 / m\n\nnoncomputable def BarreseRookClass.placements (m : ℕ) (b : BarreseRookClass.PositiveColumns)\n    (k : ℕ) : Finset (Finset (ℕ × ℕ)) := by\n  classical\n  exact ((BarreseRookClass.cells b).powersetCard k).filter (BarreseRookClass.Nonattacking m)\n\nnoncomputable def BarreseRookClass.rookCount (m : ℕ) (b : BarreseRookClass.PositiveColumns)\n    (k : ℕ) : ℕ :=\n  (BarreseRookClass.placements m b k).card\n\ndef BarreseRookClass.RookEquivalent (m : ℕ) (a b : BarreseRookClass.PositiveColumns) : Prop :=\n  ∀ k : ℕ, BarreseRookClass.rookCount m a k = BarreseRookClass.rookCount m b k\n\nabbrev BarreseRookClass.RookClass (m : ℕ) (b : BarreseRookClass.PositiveColumns) :=\n  {a : BarreseRookClass.PositiveColumns // BarreseRookClass.RookEquivalent m a b}\n\n/-- The cell count of the zero-based level p. -/\nnoncomputable def BarreseRookClass.columnLevel (m : ℕ) (b : BarreseRookClass.PositiveColumns)\n    (p : ℕ) : ℕ :=\n  ∑ j : Fin m, Fintype.card {i : Fin b.val.length // m * p + j.val < b.val[i.val]}\n\nprivate theorem BarreseRookClass.zero_exists (m : ℕ) (b : BarreseRookClass.PositiveColumns) :\n    ∃ p, BarreseRookClass.columnLevel m b p = 0 := by\n  by_cases hm : m = 0\n  · subst m\n    exact ⟨0, by simp [BarreseRookClass.columnLevel]⟩\n  refine ⟨b.val.sum, ?_⟩\n  unfold BarreseRookClass.columnLevel\n  apply Finset.sum_eq_zero\n  intro j _\n  apply Nat.eq_zero_of_not_pos\n  intro hj\n  obtain ⟨⟨i, hi⟩⟩ := Fintype.card_pos_iff.mp hj\n  have hheight : b.val[i.val] ≤ b.val.sum := List.le_sum_of_mem (List.getElem_mem i.isLt)\n  have hscale : b.val.sum ≤ m * b.val.sum := by\n    simpa using Nat.mul_le_mul_right b.val.sum (show 1 ≤ m by omega)\n  omega\n\nnoncomputable def BarreseRookClass.firstZero (m : ℕ) (b : BarreseRookClass.PositiveColumns) :\n    ℕ :=\n  Nat.find (BarreseRookClass.zero_exists m b)\n\n/-- The ordered totals of the nonempty levels, from top to bottom. -/\nnoncomputable def BarreseRookClass.lOperator (m : ℕ) (b : BarreseRookClass.PositiveColumns) :\n    List ℕ :=\n  (List.ofFn (fun p : Fin (BarreseRookClass.firstZero m b) =>\n    BarreseRookClass.columnLevel m b p.val)).reverse\n\nnoncomputable def BarreseRookClass.sourcePadding (m N : ℕ)\n    (b : BarreseRookClass.PositiveColumns) : List ℕ :=\n  List.replicate (N - (BarreseRookClass.lOperator m b).length) 0 ++\n    BarreseRookClass.lOperator m b\n\nnoncomputable def BarreseRookClass.seedRoots (m N : ℕ) (b : BarreseRookClass.PositiveColumns)\n    (i : Fin N) : ℤ :=\n  (m : ℤ) * (i.val : ℤ) - ((BarreseRookClass.sourcePadding m N b).getD i.val 0 : ℤ)\n\ndef BarreseRookClass.heights (m : ℕ) {N : ℕ} (a : Fin N → ℤ) (i : Fin N) : ℤ :=\n  (m : ℤ) * (i.val : ℤ) - a i\n\ndef BarreseRookClass.RootFloorCriterion (m : ℕ) {N : ℕ} (a : Fin N → ℤ) : Prop :=\n  ∀ i j, j.val = i.val + 1 → a i % (m : ℤ) ≠ 0 → a j % (m : ℤ) ≠ 0 →\n    a j / (m : ℤ) ≤ a i / (m : ℤ)\n\ndef BarreseRookClass.Admissible (m : ℕ) {N : ℕ} (a : Fin N → ℤ) : Prop :=\n  (∀ i, i.val = 0 → a i = 0) ∧ (∀ i, 0 ≤ BarreseRookClass.heights m a i) ∧\n    Monotone (BarreseRookClass.heights m a) ∧ BarreseRookClass.RootFloorCriterion m a\n\nnoncomputable def BarreseRookClass.rootPermutations {N : ℕ} (z : Fin N → ℤ) :\n    Finset (Fin N → ℤ) :=\n  (List.ofFn z).permutations.toFinset.image (fun l i => l.getD i.val 0)\n\n/-- Each distinct admissible permutation of the roots is used once. -/\nnoncomputable def BarreseRookClass.indices (m : ℕ) {N : ℕ} (z : Fin N → ℤ) :\n    Finset (Fin N → ℤ) := by\n  classical\n  exact (BarreseRookClass.rootPermutations z).filter (BarreseRookClass.Admissible m)\n\ndef BarreseRookClass.decode (m : ℕ) {N : ℕ} (a : Fin N → ℤ) (i : Fin N) : ℕ :=\n  (BarreseRookClass.heights m a i).toNat\n\n/-- Removing the leading zeros from admissible decoded heights gives the ordered level totals. -/\ndef BarreseRookClass.decodedColumns (m : ℕ) {N : ℕ} (a : Fin N → ℤ) : List ℕ :=\n  (List.ofFn (BarreseRookClass.decode m a)).filter (fun x => x != 0)\n\n/-- Gaussian binomials by the q-Pascal recurrence. -/\nnoncomputable def BarreseRookClass.gauss : ℕ → ℕ → Polynomial ℤ\n  | _, 0 => 1\n  | 0, _ + 1 => 0\n  | a + 1, b + 1 =>\n    BarreseRookClass.gauss a (b + 1) + Polynomial.X ^ (a - b) * BarreseRookClass.gauss a b\n\n/-- Here r + 1 is the number of rows per level. -/\nnoncomputable def BarreseRookClass.transition (r U a : ℕ) (u v : Fin (U + 1)) : ℤ :=\n  if v.val ≤ u.val ∧ (r + 1) * v.val ≤ a then\n    (BarreseRookClass.gauss (u.val - v.val + r) r).coeff (a - (r + 1) * v.val) else 0\n\n/-- Transfer across the prescribed levels, starting at the bottom. -/\nnoncomputable def BarreseRookClass.count (r U : ℕ) : List ℕ → Fin (U + 1) → ℤ\n  | [], _ => 1\n  | a :: as, u => ∑ v : Fin (U + 1),\n      BarreseRookClass.transition r U a u v * BarreseRookClass.count r U as v\n\nnoncomputable def BarreseRookClass.weight (m : ℕ) (c : List ℕ) : ℤ := by\n  classical\n  exact if (∀ x ∈ c, 0 < x) then\n    BarreseRookClass.count (m - 1) (c.reverse.getD 0 0) c.reverse\n      ⟨c.reverse.getD 0 0, Nat.lt_succ_self _⟩ else 0\n\nnoncomputable def BarreseRookClass.formula (m N : ℕ) (b : BarreseRookClass.PositiveColumns) :\n    ℤ :=\n  ∑ a : ↥(BarreseRookClass.indices m (BarreseRookClass.seedRoots m N b)),\n    BarreseRookClass.weight m (BarreseRookClass.decodedColumns m a.val)\n\n/-- The entire m-level rook-equivalence class has the stated weighted root sum. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (m : ℕ), 0 < m → ∀ (b : BarreseRookClass.PositiveColumns) (N : ℕ),\n    BarreseRookClass.area b + 1 ≤ N →\n      (Nat.card (BarreseRookClass.RookClass m b) : ℤ) = BarreseRookClass.formula m N b\n",
+    "state": "preparing",
+    "target_digest": "4cb8e6585f92df21e9d947cf6759187e8d7cea4b1f96fad11bc20c5d83e7157e"
+  },
+  "target_id": "proposition"
+}
